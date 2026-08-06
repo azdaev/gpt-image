@@ -44,7 +44,7 @@ cat > /tmp/p1.txt <<'EOF'
 EOF
 
 # 2. generate
-~/.claude/skills/gpt-image/bin/gptimg gen /tmp/p1.txt /path/out.png
+~/.claude/skills/gpt-image/gptimg.sh gen /tmp/p1.txt /path/out.png
 ```
 
 Then **Read the PNG** to check what actually came back before showing it to the
@@ -57,7 +57,7 @@ cat > /tmp/p2.txt <<'EOF'
 Same image, same palette, same layout. Change only <one thing>: <describe>.
 Everything else identical. Same negatives.
 EOF
-~/.claude/skills/gpt-image/bin/gptimg gen /tmp/p2.txt /path/out-b.png
+~/.claude/skills/gpt-image/gptimg.sh gen /tmp/p2.txt /path/out-b.png
 ```
 
 Other commands: `gptimg open` (fresh tab), `gptimg url` (find the chat in the

@@ -6,6 +6,10 @@ existing subscription.
 
 For UI mockups, design directions, illustrations, reference frames.
 
+Two files, nothing compiled: [`SKILL.md`](SKILL.md) is what the agent reads,
+[`gptimg.sh`](gptimg.sh) is ~240 lines of bash driving the browser. Read both
+before you install them — that is the whole thing.
+
 ## Install
 
 Paste into Claude Code or Codex:
@@ -34,7 +38,7 @@ cat > /tmp/p.txt <<'EOF'
 A photorealistic screenshot of a dashboard, 16:10, straight-on, no device frame.
 ...
 EOF
-~/.claude/skills/gpt-image/bin/gptimg gen /tmp/p.txt ./out.png
+~/.claude/skills/gpt-image/gptimg.sh gen /tmp/p.txt ./out.png
 ```
 
 Follow-up prompts stay in the same chat, so variants keep context: restate the
