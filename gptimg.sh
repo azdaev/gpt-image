@@ -115,9 +115,15 @@ img_ids() {
     | tr ',' '\n' | sed '/^$/d' | sort -u
 }
 
-generation_failed() {
-  [ "$(pwval 'return await state.g.evaluate(() =>
-                /Something went wrong|Произошла ошибка/.test(document.body.innerText) ? "yes" : "no");')" = yes ]
+# The error banner stays in the transcript, and this script keeps one chat for the
+# whole set — so its presence is not news. Count them and compare with the count
+# from before this prompt went out; anything else reads as broken forever.
+error_count() {
+  local n
+  n=$(pwval 'return await state.g.evaluate(() =>
+               (document.body.innerText.match(/Something went wrong|Произошла ошибка/g) || []).length);')
+  [[ "$n" =~ ^[0-9]+$ ]] || n=0
+  echo "$n"
 }
 
 # A stop button means it is still working. Under a thinking model an image can
@@ -176,7 +182,7 @@ cmd_gen() {
   SID=$(resolve_session)
   attach
 
-  local b64 fresh waited total dims mode
+  local b64 fresh waited total dims mode errs0
   b64=$(base64 < "$prompt_file" | tr -d '\n')
 
   # A thinking model turns a 60-second image into a 20-minute one, so force Instant.
@@ -197,6 +203,7 @@ cmd_gen() {
     # prompt was bad — reload before trying again.
     [ "$attempt" -gt 1 ] && { echo "gptimg: reloading the tab" >&2; reload_tab; }
     img_ids > "$seen" || true
+    errs0=$(error_count)
     send_prompt "$b64"
 
     fresh=""; waited=0; total=0
@@ -204,7 +211,7 @@ cmd_gen() {
       sleep 8; total=$((total + 8))
       fresh=$(img_ids | grep -vxF -f "$seen" || true)
       [ -n "$fresh" ] && break
-      if generation_failed; then
+      if [ "$(error_count)" -gt "$errs0" ]; then
         echo "gptimg: generation errored, resending (attempt $attempt)" >&2
         break
       fi
